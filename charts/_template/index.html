@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- TEMPLATE: copy this folder to charts/<slug>/ and replace everything marked TEMPLATE. -->
+  <title>Chart title · Uzair Abbasi</title>
+  <meta name="description" content="One-sentence summary of the chart.">
+  <link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../../">Uzair Abbasi</a>
+      <nav class="nav">
+        <a href="../../#work">Work</a>
+        <a href="../../#about" class="hide-sm">About</a>
+        <button class="theme-toggle" type="button">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article">
+    <div class="crumbs"><a href="../../#work">Work</a> / <span class="tag" style="--tag-color: var(--tag-pl)">Premier League</span></div>
+    <h1>Chart title that states the finding</h1>
+    <p class="dek">A one or two sentence standfirst: the question, and what the chart says about it.</p>
+
+    <div class="notice">TEMPLATE: the chart below uses made-up sample data to show the layout. Replace it with real data before publishing.</div>
+
+    <figure class="figure" aria-labelledby="fig-title">
+      <div class="figure-head">
+        <div>
+          <p class="figure-title" id="fig-title">Cumulative points by matchweek</p>
+          <p class="figure-sub">Sample data, three clubs</p>
+        </div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"></div>
+      <div id="table-wrap" hidden></div>
+      <div class="figure-foot">
+        <span>Source: TEMPLATE source name · Updated <span id="updated">–</span></span>
+        <button class="linkbtn" id="toggle-table" type="button">Show data table</button>
+      </div>
+    </figure>
+
+    <h2>What the chart shows</h2>
+    <p>Two or three short paragraphs. Lead with the most interesting thing, point to where in the chart to look, and give the one number a reader should remember.</p>
+
+    <h2>Why it matters</h2>
+    <p>Connect the finding to something people care about: a title race, a transfer market, a policy decision.</p>
+
+    <h2>Data and method</h2>
+    <ul>
+      <li><strong>Source:</strong> where the data comes from, with a link.</li>
+      <li><strong>Refresh:</strong> how often the build script runs (for example, daily via GitHub Actions).</li>
+      <li><strong>Caveats:</strong> anything a careful reader should know.</li>
+    </ul>
+    <p><a href="https://github.com/Uza-Abbasi">View the code behind this chart</a></p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap"><a href="../../">← All charts</a></div>
+  </footer>
+
+  <script src="../../assets/site.js"></script>
+  <script>
+  // TEMPLATE: replace SAMPLE with fetch("../../data/<slug>.json") in a real chart.
+  const SAMPLE = {
+    updated: "2026-12-08",
+    xLabel: "Matchweek",
+    series: [
+      { name: "Club A", values: [3,6,7,10,13,13,16,19,22,23,26,29,32,32,35] },
+      { name: "Club B", values: [1,4,7,8,11,14,15,18,21,24,25,25,28,31,32] },
+      { name: "Club C", values: [3,3,6,9,10,11,14,14,17,18,21,24,25,28,29] }
+    ]
+  };
+
+  function lineChart(el, data) {
+    const W = 680, H = 340, m = { t: 12, r: 64, b: 32, l: 36 };
+    const n = data.series[0].values.length;
+    const yMax = Math.ceil(Math.max(...data.series.flatMap(s => s.values)) / 10) * 10;
+    const x = i => m.l + (i / (n - 1)) * (W - m.l - m.r);
+    const y = v => H - m.b - (v / yMax) * (H - m.t - m.b);
+    const colors = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart">`;
+    for (let v = 0; v <= yMax; v += 10) {
+      svg += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/>`;
+      svg += `<text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    }
+    for (let i = 0; i < n; i += Math.ceil(n / 8)) svg += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i + 1}</text>`;
+    data.series.forEach((s, k) => {
+      svg += `<polyline fill="none" stroke="${colors[k]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.values.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+    });
+    // Direct end labels, nudged apart so they never collide.
+    const ends = data.series.map((s, k) => ({ k, name: s.name, y: y(s.values[n - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 14);
+    ends.forEach(e => { svg += `<text class="end-label" x="${W - m.r + 8}" y="${e.y + 4}">${e.name}</text>`; });
+    svg += `<line id="xhair" y1="${m.t}" y2="${H - m.b}" stroke="var(--text-secondary)" stroke-dasharray="3 3" opacity="0"/>`;
+    data.series.forEach((s, k) => { svg += `<circle class="dot" r="4" fill="${colors[k]}" stroke="var(--surface-1)" stroke-width="2" opacity="0"/>`; });
+    svg += `<rect x="${m.l}" y="0" width="${W - m.l - m.r}" height="${H}" fill="transparent" id="hit"/></svg>`;
+    el.innerHTML = svg + `<div class="tooltip" id="tip"></div>`;
+
+    const svgEl = el.querySelector("svg"), tip = el.querySelector("#tip"), xh = el.querySelector("#xhair"), dots = el.querySelectorAll(".dot");
+    const hit = el.querySelector("#hit");
+    hit.addEventListener("pointermove", ev => {
+      const pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+      const p = pt.matrixTransform(svgEl.getScreenCTM().inverse());
+      const i = Math.max(0, Math.min(n - 1, Math.round((p.x - m.l) / (W - m.l - m.r) * (n - 1))));
+      xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("opacity", 1);
+      dots.forEach((d, k) => { d.setAttribute("cx", x(i)); d.setAttribute("cy", y(data.series[k].values[i])); d.setAttribute("opacity", 1); });
+      const rows = data.series.map((s, k) => ({ s, k })).sort((a, b) => b.s.values[i] - a.s.values[i])
+        .map(({ s, k }) => `<div class="row"><span><i style="background:${colors[k]}"></i>${s.name}</span><strong>${s.values[i]}</strong></div>`).join("");
+      tip.innerHTML = `<div style="color:var(--text-secondary);margin-bottom:4px">${data.xLabel} ${i + 1}</div>${rows}`;
+      const scale = svgEl.clientWidth / W, left = x(i) * scale;
+      tip.style.left = (left > svgEl.clientWidth / 2 ? left - tip.offsetWidth - 12 : left + 12) + "px";
+      tip.style.top = "8px"; tip.style.opacity = 1;
+    });
+    hit.addEventListener("pointerleave", () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); dots.forEach(d => d.setAttribute("opacity", 0)); });
+
+    document.getElementById("legend").innerHTML = data.series.map((s, k) => `<span><i style="background:${colors[k]}"></i>${s.name}</span>`).join("");
+    const head = `<tr><th>${data.xLabel}</th>${data.series.map(s => `<th>${s.name}</th>`).join("")}</tr>`;
+    const body = data.series[0].values.map((_, i) => `<tr><td>${i + 1}</td>${data.series.map(s => `<td>${s.values[i]}</td>`).join("")}</tr>`).join("");
+    document.getElementById("table-wrap").innerHTML = `<table class="data">${head}${body}</table>`;
+  }
+
+  lineChart(document.getElementById("chart"), SAMPLE);
+  document.getElementById("updated").textContent = new Date(SAMPLE.updated).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  document.getElementById("toggle-table").addEventListener("click", e => {
+    const t = document.getElementById("table-wrap"); t.hidden = !t.hidden;
+    e.target.textContent = t.hidden ? "Show data table" : "Hide data table";
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uzair Abbasi · Data visualization portfolio</title>
+  <meta name="description" content="Self-updating charts on the Premier League, NBA, Formula 1, finance and geopolitics.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">Uzair Abbasi</a>
+      <nav class="nav">
+        <a href="#work">Work</a>
+        <a href="#about" class="hide-sm">About</a>
+        <a href="https://github.com/Uza-Abbasi" class="hide-sm">GitHub</a>
+        <button class="theme-toggle" type="button">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>Charts that keep up with the game and the markets.</h1>
+      <p>I build data visualizations on football, basketball, Formula 1, finance and geopolitics. Each one pulls fresh data on a schedule, so what you see here is current, not a snapshot.</p>
+      <div class="links">
+        <a class="btn primary" href="#work">See the work</a>
+        <a class="btn" href="https://github.com/Uza-Abbasi">Code on GitHub</a>
+      </div>
+    </section>
+
+    <section id="work" class="wrap">
+      <div class="section-head">
+        <h2>Work</h2>
+        <div class="filters" id="filters" role="group" aria-label="Filter by topic"></div>
+      </div>
+      <div class="grid" id="gallery"></div>
+    </section>
+
+    <section id="about" class="about">
+      <div class="wrap">
+        <h2>About</h2>
+        <p>I'm an analyst interested in the questions where sport and money meet: what clubs pay for players, how teams change the way they play, and how economic and political shifts show up in the numbers.</p>
+        <p>Every chart on this site is built from public data by a script in this repository. A scheduled GitHub Action reruns those scripts and republishes the site, and each chart page says when its data was last updated and where it came from.</p>
+        <p>Get in touch: <a href="mailto:you@example.com">you@example.com</a> · <a href="https://www.linkedin.com/">LinkedIn</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Built with plain HTML, CSS and JavaScript. Hosted on GitHub Pages.</div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
